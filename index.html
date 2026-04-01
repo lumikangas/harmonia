@@ -3,11 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Symbolia | Zen Sequence</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <title>Symbolia | Zen Sequence Offline</title>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;800&family=JetBrains+Mono:wght@500;800&family=Playfair+Display:ital,wght@1,600&display=swap');
-
+        /* CSS REPLACEMENT FOR TAILWIND & GOOGLE FONTS */
         :root {
             --bg: #0f111a; 
             --card: #161925;
@@ -15,13 +13,18 @@
             --success: #34d399;
             --danger: #f87171;
             --gold: #fef3c7;
+            --text-main: #ffffff;
+            --text-dim: rgba(255, 255, 255, 0.4);
+            --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            --font-mono: 'JetBrains Mono', 'Fira Code', 'Courier New', monospace;
+            --font-serif: 'Playfair Display', 'Georgia', serif;
         }
 
         body {
             background-color: var(--bg);
             background-image: radial-gradient(circle at 50% -20%, #1e2235 0%, var(--bg) 80%);
-            color: #fff;
-            font-family: 'Plus Jakarta Sans', sans-serif;
+            color: var(--text-main);
+            font-family: var(--font-sans);
             margin: 0;
             overflow: hidden;
             height: 100dvh;
@@ -32,6 +35,26 @@
             touch-action: manipulation;
         }
 
+        /* UTILITY CLASSES */
+        .flex { display: flex; }
+        .flex-col { flex-direction: column; }
+        .items-center { align-items: center; }
+        .justify-center { justify-content: center; }
+        .justify-between { justify-content: space-between; }
+        .gap-2 { gap: 0.5rem; }
+        .gap-4 { gap: 1rem; }
+        .gap-6 { gap: 1.5rem; }
+        .mb-2 { margin-bottom: 0.5rem; }
+        .mb-4 { margin-bottom: 1rem; }
+        .mb-8 { margin-bottom: 2rem; }
+        .mb-12 { margin-bottom: 3rem; }
+        .mt-2 { margin-top: 0.5rem; }
+        .mt-8 { margin-top: 2rem; }
+        .text-center { text-align: center; }
+        .hidden { display: none !important; }
+        .w-full { width: 100%; }
+
+        /* GRID LOGIC */
         .grid-container {
             flex: 1;
             display: grid;
@@ -44,6 +67,7 @@
             margin: 0 auto;
             width: 100%;
             height: 100%;
+            box-sizing: border-box;
         }
 
         @media (max-width: 768px) {
@@ -70,20 +94,15 @@
             container-type: size;
         }
 
-        /* Branding on the back of the card - Dim & Subtle */
         .symbol-card::before {
             content: 'S';
             position: absolute;
-            font-family: 'Playfair Display', serif;
+            font-family: var(--font-serif);
             font-style: italic;
             font-size: 40cqmin;
             color: rgba(255, 255, 255, 0.03); 
             backface-visibility: hidden;
             transition: color 0.3s;
-        }
-
-        .symbol-card:hover::before {
-            color: rgba(255, 255, 255, 0.06);
         }
 
         .symbol-card:hover {
@@ -109,29 +128,23 @@
             transform: rotateY(180deg);
         }
         
-        .symbol-card.revealed::before {
-            opacity: 0;
-        }
-
         .symbol-card.revealed span { 
             font-size: 90cqmin; 
         }
 
-        /* Transient, Beautiful Look for Paired Cards */
         .symbol-card.matched {
             border-color: rgba(125, 125, 125, 0.05);
-            background: rgba(75, 75, 175, 30.01);
+            background: rgba(75, 75, 175, 0.3);
             pointer-events: none;
             transform: rotateY(180deg) scale(0.92);
             animation: transient-breath 6s infinite ease-in-out;
             opacity: 0.5;
         }
 
-        /* The "S" reappears on the front of matched cards in a new mood */
         .symbol-card.matched::after {
             content: 'S';
             position: absolute;
-            font-family: 'Playfair Display', serif;
+            font-family: var(--font-serif);
             font-style: italic;
             font-size: 35cqmin;
             color: var(--gold);
@@ -149,16 +162,8 @@
         }
 
         @keyframes transient-breath {
-            0%, 100% { 
-                opacity: 0.3; 
-                transform: rotateY(180deg) scale(0.92);
-                box-shadow: 0 0 10px rgba(255,255,255,0);
-            }
-            50% { 
-                opacity: 0.6; 
-                transform: rotateY(180deg) scale(0.96);
-                box-shadow: 0 0 30px rgba(254, 243, 199, 0.05);
-            }
+            0%, 100% { opacity: 0.3; transform: rotateY(180deg) scale(0.92); }
+            50% { opacity: 0.6; transform: rotateY(180deg) scale(0.96); }
         }
 
         .symbol-card.wrong {
@@ -185,7 +190,7 @@
 
         .stat-group { display: flex; flex-direction: column; min-width: 100px; }
         .stat-label { font-size: 9px; font-weight: 800; color: #6e7181; letter-spacing: 2px; text-transform: uppercase; }
-        .stat-value { font-family: 'JetBrains Mono', monospace; font-size: 24px; color: #fff; line-height: 1; margin-top: 4px;}
+        .stat-value { font-family: var(--font-mono); font-size: 24px; color: #fff; line-height: 1; margin-top: 4px;}
 
         .control-btn {
             font-size: 10px;
@@ -247,7 +252,7 @@
         .leaderboard-row {
             display: flex;
             justify-content: space-between;
-            font-family: 'JetBrains Mono', monospace;
+            font-family: var(--font-mono);
             font-size: 12px;
             margin-bottom: 10px;
             color: rgba(255,255,255,0.5);
@@ -260,7 +265,7 @@
             padding: 12px;
             color: #fff;
             text-align: center;
-            font-family: 'JetBrains Mono', monospace;
+            font-family: var(--font-mono);
             letter-spacing: 4px;
             margin-bottom: 20px;
             width: 220px;
@@ -274,7 +279,7 @@
             top: 100px;
             left: 50%;
             transform: translateX(-50%);
-            font-family: 'JetBrains Mono', monospace;
+            font-family: var(--font-mono);
             font-size: 14px;
             color: var(--success);
             opacity: 0;
@@ -284,17 +289,25 @@
             text-shadow: 0 0 15px var(--success);
             z-index: 60;
         }
+
+        /* CUSTOM REPLACEMENTS FOR TAILWIND CLASSES */
+        .text-5xl { font-size: 3rem; }
+        .font-light { font-weight: 300; }
+        .tracking-widest { letter-spacing: 0.1em; }
+        .text-white-30 { color: rgba(255,255,255,0.3); }
+        .text-xs { font-size: 0.75rem; }
+        .uppercase { text-transform: uppercase; }
     </style>
 </head>
 <body>
 
     <div id="startScreen" class="overlay">
-        <h1 class="text-5xl font-light tracking-[0.4em] mb-2">SYMBOLIA</h1>
-        <p class="text-white/30 text-[10px] tracking-[0.5em] mb-12 uppercase">Harmoninen Matka</p>
+        <h1 class="text-5xl font-light" style="tracking: 0.4em; letter-spacing: 0.4em; margin-bottom: 0.5rem;">SYMBOLIA</h1>
+        <p style="color: rgba(255,255,255,0.3); font-size: 10px; letter-spacing: 0.5em; margin-bottom: 3rem; text-transform: uppercase;">Harmoninen Matka</p>
         <button id="initBtn" class="btn-zen">Aloita</button>
         
         <div id="startLeaderboard" class="leaderboard">
-            <h2 class="text-center text-[10px] tracking-widest text-white/20 uppercase mb-4">Mestarit</h2>
+            <h2 style="text-align: center; font-size: 10px; letter-spacing: 0.2em; color: rgba(255,255,255,0.2); text-transform: uppercase; margin-bottom: 1rem;">Mestarit</h2>
             <div id="startScoresList"></div>
         </div>
     </div>
@@ -309,7 +322,7 @@
                 <button id="toggleMusic" class="control-btn active">Ambient</button>
                 <button id="toggleSound" class="control-btn active">Sointu</button>
             </div>
-            <span id="musicMode" class="mode-tag text-[8px] tracking-[3px] text-indigo-400 mt-2 font-bold transition-opacity duration-700">LYDIAN HARMONIA</span>
+            <span id="musicMode" style="font-size: 8px; letter-spacing: 3px; color: #818cf8; margin-top: 8px; font-weight: bold; transition: opacity 0.7s;">LYDIAN HARMONIA</span>
         </div>
         <div class="stat-group"></div> 
     </div>
@@ -318,17 +331,17 @@
     <div id="gameBoard" class="grid-container"></div>
 
     <div id="winOverlay" class="overlay hidden">
-        <h1 class="text-4xl font-light tracking-[0.4em] mb-2 text-center text-white/90">VALMIS</h1>
-        <p id="finalScoreMsg" class="text-white/40 text-[12px] tracking-[0.2em] mb-8"></p>
+        <h1 style="font-size: 2.25rem; font-weight: 300; letter-spacing: 0.4em; margin-bottom: 0.5rem; text-align: center; color: rgba(255,255,255,0.9);">VALMIS</h1>
+        <p id="finalScoreMsg" style="color: rgba(255,255,255,0.4); font-size: 12px; letter-spacing: 0.2em; margin-bottom: 2rem;"></p>
         
         <div id="scoreEntry" class="flex flex-col items-center mb-8">
-            <p class="text-[10px] tracking-widest text-white/50 uppercase mb-4">Kirjaa nimesi (7 merkkiä)</p>
+            <p style="font-size: 10px; letter-spacing: 0.1em; color: rgba(255,255,255,0.5); text-transform: uppercase; margin-bottom: 1rem;">Kirjaa nimesi (7 merkkiä)</p>
             <input type="text" id="playerName" class="input-zen" maxlength="7" placeholder="NIMI">
             <button id="saveScoreBtn" class="btn-zen">Tallenna</button>
         </div>
 
         <div id="winLeaderboard" class="leaderboard hidden">
-            <h2 class="text-center text-[10px] tracking-widest text-white/20 uppercase mb-4">Top 5 Matkaajat</h2>
+            <h2 style="text-align: center; font-size: 10px; letter-spacing: 0.2em; color: rgba(255,255,255,0.2); text-transform: uppercase; margin-bottom: 1rem;">Top 5 Matkaajat</h2>
             <div id="winScoresList"></div>
             <button id="newGameBtn" class="btn-zen mt-8 w-full">Uusi Matka</button>
         </div>
