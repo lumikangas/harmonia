@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Symbolia | Zen Sequence</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;800&family=JetBrains+Mono:wght@500;800&family=Playfair+Display:ital,wght@1,600&display=swap');
+
+        :root {
+            --bg: #0f111a; 
+            --card: #161925;
+            --accent: #818cf8; 
+            --success: #34d399;
+            --danger: #f87171;
+            --gold: #fef3c7;
+        }
+
+        body {
+            background-color: var(--bg);
+            background-image: radial-gradient(circle at 50% -20%, #1e2235 0%, var(--bg) 80%);
+            color: #fff;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            margin: 0;
+            overflow: hidden;
+            height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+        }
+
+        .grid-container {
+            flex: 1;
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            grid-template-rows: repeat(5, 1fr);
+            gap: 12px;
+            padding: 24px;
+            perspective: 2000px;
+            max-width: 1800px;
+            margin: 0 auto;
+            width: 100%;
+            height: 100%;
+        }
+
+        @media (max-width: 768px) {
+            .grid-container {
+                grid-template-columns: repeat(5, 1fr);
+                grid-template-rows: repeat(12, 1fr);
+                gap: 8px;
+                padding: 12px;
+            }
+        }
+
+        .symbol-card {
+            background: var(--card);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 2px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.8s cubic-bezier(0.23, 1, 0.32, 1);
+            position: relative;
+            transform-style: preserve-3d;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            container-type: size;
+        }
+
+        /* Branding on the back of the card - Dim & Subtle */
+        .symbol-card::before {
+            content: 'S';
+            position: absolute;
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-size: 40cqmin;
+            color: rgba(255, 255, 255, 0.03); 
+            backface-visibility: hidden;
+            transition: color 0.3s;
+        }
+
+        .symbol-card:hover::before {
+            color: rgba(255, 255, 255, 0.06);
+        }
+
+        .symbol-card:hover {
+            border-color: rgba(255,255,255,0.15);
+            transform: translateY(-2px);
+            background: #1c2030;
+        }
+
+        .symbol-card span {
+            font-size: 0;
+            transition: all 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transform: rotateY(180deg);
+            filter: drop-shadow(0 0 12px currentColor);
+            font-weight: 800;
+            line-height: 1;
+            display: block;
+            backface-visibility: hidden;
+            z-index: 2;
+        }
+
+        .symbol-card.revealed {
+            background: rgba(255, 255, 255, 0.05);
+            transform: rotateY(180deg);
+        }
+        
+        .symbol-card.revealed::before {
+            opacity: 0;
+        }
+
+        .symbol-card.revealed span { 
+            font-size: 90cqmin; 
+        }
+
+        /* Transient, Beautiful Look for Paired Cards */
+        .symbol-card.matched {
+            border-color: rgba(125, 125, 125, 0.05);
+            background: rgba(75, 75, 175, 30.01);
+            pointer-events: none;
+            transform: rotateY(180deg) scale(0.92);
+            animation: transient-breath 6s infinite ease-in-out;
+            opacity: 0.5;
+        }
+
+        /* The "S" reappears on the front of matched cards in a new mood */
+        .symbol-card.matched::after {
+            content: 'S';
+            position: absolute;
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-size: 35cqmin;
+            color: var(--gold);
+            opacity: 0.50;
+            transform: rotateY(180deg) translateZ(-1px);
+            filter: blur(0.5px);
+            z-index: 1;
+        }
+
+        .symbol-card.matched span {
+            font-size: 45cqmin; 
+            opacity: 0.4;
+            filter: grayscale(0.5) blur(1px);
+            transform: rotateY(180deg) translateY(-5px);
+        }
+
+        @keyframes transient-breath {
+            0%, 100% { 
+                opacity: 0.3; 
+                transform: rotateY(180deg) scale(0.92);
+                box-shadow: 0 0 10px rgba(255,255,255,0);
+            }
+            50% { 
+                opacity: 0.6; 
+                transform: rotateY(180deg) scale(0.96);
+                box-shadow: 0 0 30px rgba(254, 243, 199, 0.05);
+            }
+        }
+
+        .symbol-card.wrong {
+            border-color: var(--danger);
+            animation: shake 0.5s ease-in-out;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: rotateY(180deg) translateX(0); }
+            25% { transform: rotateY(180deg) translateX(-4px); }
+            75% { transform: rotateY(180deg) translateX(4px); }
+        }
+
+        .header {
+            padding: 20px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(15, 17, 26, 0.8);
+            backdrop-filter: blur(20px);
+            z-index: 50;
+            border-bottom: 1px solid rgba(255,255,255,0.03);
+        }
+
+        .stat-group { display: flex; flex-direction: column; min-width: 100px; }
+        .stat-label { font-size: 9px; font-weight: 800; color: #6e7181; letter-spacing: 2px; text-transform: uppercase; }
+        .stat-value { font-family: 'JetBrains Mono', monospace; font-size: 24px; color: #fff; line-height: 1; margin-top: 4px;}
+
+        .control-btn {
+            font-size: 10px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            padding: 6px 12px;
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 2px; 
+            cursor: pointer;
+            transition: all 0.2s;
+            color: rgba(255,255,255,0.4);
+            background: rgba(255,255,255,0.03);
+        }
+        .control-btn.active {
+            color: #fff;
+            border-color: var(--accent);
+            background: rgba(129, 140, 248, 0.2);
+        }
+
+        .overlay {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at center, #1a1d2e 0%, #0f111a 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            padding: 20px;
+        }
+
+        .btn-zen {
+            background: transparent;
+            color: #fff;
+            padding: 16px 40px;
+            border-radius: 2px; 
+            font-weight: 400;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            cursor: pointer;
+            border: 1px solid rgba(255,255,255,0.2);
+            transition: all 0.4s;
+        }
+
+        .btn-zen:hover {
+            border-color: var(--accent);
+            background: rgba(129, 140, 248, 0.1);
+            letter-spacing: 6px;
+        }
+
+        .leaderboard {
+            margin-top: 40px;
+            width: 100%;
+            max-width: 300px;
+            border-top: 1px solid rgba(255,255,255,0.05);
+            padding-top: 20px;
+        }
+
+        .leaderboard-row {
+            display: flex;
+            justify-content: space-between;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            margin-bottom: 10px;
+            color: rgba(255,255,255,0.5);
+        }
+
+        .input-zen {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 2px;
+            padding: 12px;
+            color: #fff;
+            text-align: center;
+            font-family: 'JetBrains Mono', monospace;
+            letter-spacing: 4px;
+            margin-bottom: 20px;
+            width: 220px;
+            outline: none;
+        }
+        
+        .input-zen:focus { border-color: var(--accent); }
+
+        #bonus-indicator {
+            position: fixed;
+            top: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            color: var(--success);
+            opacity: 0;
+            transition: all 0.4s;
+            pointer-events: none;
+            letter-spacing: 2px;
+            text-shadow: 0 0 15px var(--success);
+            z-index: 60;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="startScreen" class="overlay">
+        <h1 class="text-5xl font-light tracking-[0.4em] mb-2">SYMBOLIA</h1>
+        <p class="text-white/30 text-[10px] tracking-[0.5em] mb-12 uppercase">Harmoninen Matka</p>
+        <button id="initBtn" class="btn-zen">Aloita</button>
+        
+        <div id="startLeaderboard" class="leaderboard">
+            <h2 class="text-center text-[10px] tracking-widest text-white/20 uppercase mb-4">Mestarit</h2>
+            <div id="startScoresList"></div>
+        </div>
+    </div>
+
+    <div class="header">
+        <div class="stat-group">
+            <span class="stat-label">Askelia</span>
+            <span id="moves" class="stat-value">0</span>
+        </div>
+        <div class="flex flex-col items-center">
+            <div class="flex gap-2">
+                <button id="toggleMusic" class="control-btn active">Ambient</button>
+                <button id="toggleSound" class="control-btn active">Sointu</button>
+            </div>
+            <span id="musicMode" class="mode-tag text-[8px] tracking-[3px] text-indigo-400 mt-2 font-bold transition-opacity duration-700">LYDIAN HARMONIA</span>
+        </div>
+        <div class="stat-group"></div> 
+    </div>
+
+    <div id="bonus-indicator">LISÄLÖYTÖ</div>
+    <div id="gameBoard" class="grid-container"></div>
+
+    <div id="winOverlay" class="overlay hidden">
+        <h1 class="text-4xl font-light tracking-[0.4em] mb-2 text-center text-white/90">VALMIS</h1>
+        <p id="finalScoreMsg" class="text-white/40 text-[12px] tracking-[0.2em] mb-8"></p>
+        
+        <div id="scoreEntry" class="flex flex-col items-center mb-8">
+            <p class="text-[10px] tracking-widest text-white/50 uppercase mb-4">Kirjaa nimesi (7 merkkiä)</p>
+            <input type="text" id="playerName" class="input-zen" maxlength="7" placeholder="NIMI">
+            <button id="saveScoreBtn" class="btn-zen">Tallenna</button>
+        </div>
+
+        <div id="winLeaderboard" class="leaderboard hidden">
+            <h2 class="text-center text-[10px] tracking-widest text-white/20 uppercase mb-4">Top 5 Matkaajat</h2>
+            <div id="winScoresList"></div>
+            <button id="newGameBtn" class="btn-zen mt-8 w-full">Uusi Matka</button>
+        </div>
+    </div>
+
+<script>
+    const SYMBOL_SET = [
+        { char: '◈', color: '#ff4444' }, { char: '❈', color: '#00ff88' }, 
+        { char: '☯', color: '#ffffff' }, { char: '⌬', color: '#00ccff' },
+        { char: '🏵', color: '#ffd700' }, { char: 'ꗇ', color: '#ff00ff' },
+        { char: '♾', color: '#00ffff' }, { char: '♡', color: '#ff8800' },
+        { char: '⌘', color: '#99ff00' }, { char: '🦋', color: '#ffff00' },
+        { char: '☽', color: '#cccccc' }, { char: '🌀', color: '#4466ff' },
+        { char: '✾', color: '#ff3388' }, { char: '◬', color: '#cc44ff' },
+        { char: '⌾', color: '#eeeeee' }, { char: '⍟', color: '#ffff33' },
+        { char: '⚛', color: '#00e5ff' }, { char: '✿', color: '#ff80ab' },
+        { char: '❂', color: '#fb8c00' }, { char: '☸', color: '#7cb342' },
+        { char: '✤', color: '#b39ddb' }, { char: '✧', color: '#fff59d' },
+        { char: '✦', color: '#81d4fa' }, { char: '❦', color: '#ef9a9a' },
+        { char: '⚜', color: '#ffcc80' }, { char: '❄', color: '#f48fb1' },
+        { char: '💠', color: '#b0bec5' }, { char: '🪐', color: '#c5e1a5' },
+        { char: '⚝', color: '#e1bee7' }, { char: '☘', color: '#a5d6a7' }
+    ];
+
+    const AudioEngine = {
+        ctx: null,
+        reverbBus: null,
+        musicEnabled: true,
+        soundEnabled: true,
+        currentScale: 'Lydian',
+        scales: {
+            Aeolian: [220.00, 246.94, 261.63, 293.66, 329.63, 349.23, 392.00],
+            Lydian: [220.00, 246.94, 277.18, 311.13, 329.63, 369.99, 415.30],
+            Phrygian: [220.00, 233.08, 261.63, 293.66, 329.63, 349.23, 392.00]
+        },
+        
+        async init() {
+            if (this.ctx) return;
+            this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+            this.reverbBus = this.ctx.createGain();
+            const delay = this.ctx.createDelay();
+            const feedback = this.ctx.createGain();
+            delay.delayTime.value = 0.35;
+            feedback.gain.value = 0.2;
+            this.reverbBus.connect(delay);
+            delay.connect(feedback);
+            feedback.connect(delay);
+            delay.connect(this.ctx.destination);
+            this.reverbBus.connect(this.ctx.destination);
+            setInterval(() => this.evolveScale(), 45000);
+        },
+
+        evolveScale() {
+            const keys = Object.keys(this.scales);
+            const next = keys[(keys.indexOf(this.currentScale) + 1) % keys.length];
+            this.currentScale = next;
+            const tag = document.getElementById('musicMode');
+            tag.style.opacity = 0;
+            setTimeout(() => {
+                tag.innerText = `${next.toUpperCase()} HARMONIA`;
+                tag.style.opacity = 1;
+            }, 700);
+        },
+
+        startAmbientZen() {
+            const breathe = () => {
+                if (this.musicEnabled) {
+                    const scale = this.scales[this.currentScale];
+                    const note = scale[Math.floor(Math.random() * scale.length)];
+                    this.playAtmosphere(note / 2, 9.0, 0.02, 'sine');
+                }
+                setTimeout(breathe, 5000 + Math.random() * 5000);
+            };
+            breathe();
+        },
+
+        playAtmosphere(freq, duration, volume, type) {
+            if (!this.ctx) return;
+            const osc = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+            g.gain.setValueAtTime(0, this.ctx.currentTime);
+            g.gain.linearRampToValueAtTime(volume, this.ctx.currentTime + 2.0);
+            g.gain.exponentialRampToValueAtTime(0.0001, this.ctx.currentTime + duration);
+            osc.connect(g);
+            g.connect(this.reverbBus);
+            osc.start();
+            osc.stop(this.ctx.currentTime + duration);
+        },
+
+        playTone(freq, duration = 1.5, volume = 0.04, type = 'sine') {
+            if(!this.ctx || !this.soundEnabled) return;
+            const osc = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+            g.gain.setValueAtTime(0, this.ctx.currentTime);
+            g.gain.linearRampToValueAtTime(volume, this.ctx.currentTime + 0.01);
+            g.gain.exponentialRampToValueAtTime(0.0001, this.ctx.currentTime + duration);
+            osc.connect(g);
+            g.connect(this.reverbBus);
+            osc.start();
+            osc.stop(this.ctx.currentTime + duration);
+        },
+
+        playMatch() {
+            const scale = this.scales[this.currentScale];
+            const octave = 2;
+            [scale[0]*octave, scale[2]*octave, scale[4]*octave, scale[6]*octave].forEach((f, i) => {
+                setTimeout(() => this.playTone(f, 2.0, 0.04, 'sine'), i * 80);
+            });
+        },
+
+        playMiss() { 
+            this.playTone(160, 0.4, 0.04, 'triangle'); 
+        },
+
+        playSelect() { 
+            const scale = this.scales[this.currentScale];
+            const note = scale[Math.floor(Math.random() * scale.length)];
+            this.playTone(note * 2, 0.35, 0.025, 'sine');
+        }
+    };
+
+    let state = { 
+        board: [], 
+        selected: null, 
+        moves: 0, 
+        matches: 0, 
+        isBusy: false,
+        streak: 0 
+    };
+
+    const Leaderboard = {
+        get() {
+            const saved = localStorage.getItem('symbolia_scores_v2');
+            return saved ? JSON.parse(saved) : [
+                { name: 'AURORA', score: 995 },
+                { name: 'KAIKU', score: 996 },
+                { name: 'ZENITH', score: 997 },
+                { name: 'VOID', score: 998 },
+                { name: 'ECHO', score: 999 }
+            ];
+        },
+        save(name, score) {
+            let scores = this.get();
+            scores.push({ name: name.toUpperCase() || 'MATKAAJA', score: score });
+            scores.sort((a, b) => a.score - b.score);
+            scores = scores.slice(0, 5);
+            localStorage.setItem('symbolia_scores_v2', JSON.stringify(scores));
+            return scores;
+        },
+        render(elementId) {
+            const list = document.getElementById(elementId);
+            const scores = this.get();
+            list.innerHTML = scores.map((s, i) => `
+                <div class="leaderboard-row">
+                    <span>${i+1}. ${s.name}</span>
+                    <span>${s.score} ASKELTA</span>
+                </div>
+            `).join('');
+        }
+    };
+
+    const boardEl = document.getElementById('gameBoard');
+    const movesEl = document.getElementById('moves');
+    const winOverlay = document.getElementById('winOverlay');
+    const musicBtn = document.getElementById('toggleMusic');
+    const soundBtn = document.getElementById('toggleSound');
+    const bonusIndicator = document.getElementById('bonus-indicator');
+
+    musicBtn.onclick = () => {
+        AudioEngine.musicEnabled = !AudioEngine.musicEnabled;
+        musicBtn.classList.toggle('active', AudioEngine.musicEnabled);
+    };
+
+    soundBtn.onclick = () => {
+        AudioEngine.soundEnabled = !AudioEngine.soundEnabled;
+        soundBtn.classList.toggle('active', AudioEngine.soundEnabled);
+    };
+
+    function initAndStart() {
+        AudioEngine.init().then(() => {
+            if (AudioEngine.ctx.state === 'suspended') AudioEngine.ctx.resume();
+            AudioEngine.startAmbientZen();
+            document.getElementById('startScreen').classList.add('hidden');
+            startGame();
+        });
+    }
+
+    function startGame() {
+        winOverlay.classList.add('hidden');
+        document.getElementById('scoreEntry').classList.remove('hidden');
+        document.getElementById('winLeaderboard').classList.add('hidden');
+        state = { board: [], selected: null, moves: 0, matches: 0, isBusy: false, streak: 0 };
+        let pool = [...SYMBOL_SET, ...SYMBOL_SET].sort(() => Math.random() - 0.5);
+        state.board = pool;
+        renderBoard();
+        updateUI();
+    }
+
+    function renderBoard() {
+        boardEl.innerHTML = '';
+        state.board.forEach((item, idx) => {
+            const card = document.createElement('div');
+            card.className = 'symbol-card';
+            card.style.color = item.color;
+            card.innerHTML = `<span>${item.char}</span>`;
+            card.onclick = () => handleCardClick(card, item);
+            boardEl.appendChild(card);
+        });
+    }
+
+    function showBonusEffect(isStreak) {
+        bonusIndicator.innerText = isStreak ? "SYNERGIA: -3" : "LÖYTÖ: -1";
+        bonusIndicator.style.opacity = "1";
+        bonusIndicator.style.top = "90px";
+        setTimeout(() => { 
+            bonusIndicator.style.opacity = "0"; 
+            bonusIndicator.style.top = "100px";
+        }, 1500);
+    }
+
+    function handleCardClick(card, item) {
+        if(state.isBusy || card.classList.contains('matched') || card.classList.contains('revealed')) return;
+
+        AudioEngine.playSelect();
+        card.classList.add('revealed');
+        
+        if(!state.selected) {
+            state.selected = { card, char: item.char };
+        } else {
+            state.isBusy = true;
+            state.moves++; 
+            
+            if(state.selected.char === item.char) {
+                state.streak++;
+                
+                if (state.streak > 1) {
+                    state.moves -= 4; 
+                    showBonusEffect(true);
+                } else {
+                    state.moves -= 2; 
+                    showBonusEffect(false);
+                }
+
+                if (state.moves < 0) state.moves = 0;
+
+                AudioEngine.playMatch();
+                const prev = state.selected.card;
+                setTimeout(() => {
+                    prev.classList.add('matched');
+                    card.classList.add('matched');
+                    state.matches++;
+                    state.selected = null;
+                    state.isBusy = false;
+                    updateUI();
+                    if(state.matches === 30) handleWin();
+                }, 500);
+            } else {
+                state.streak = 0;
+                AudioEngine.playMiss();
+                const prev = state.selected.card;
+                prev.classList.add('wrong');
+                card.classList.add('wrong');
+                setTimeout(() => {
+                    prev.classList.remove('revealed', 'wrong');
+                    card.classList.remove('revealed', 'wrong');
+                    state.selected = null;
+                    state.isBusy = false;
+                    updateUI();
+                }, 700);
+            }
+        }
+    }
+
+    function handleWin() {
+        document.getElementById('finalScoreMsg').innerText = `Harmonia saavutettu ${state.moves} askeleella.`;
+        winOverlay.classList.remove('hidden');
+    }
+
+    document.getElementById('saveScoreBtn').onclick = () => {
+        const name = document.getElementById('playerName').value || 'MYSTIKKO';
+        Leaderboard.save(name, state.moves);
+        document.getElementById('scoreEntry').classList.add('hidden');
+        document.getElementById('winLeaderboard').classList.remove('hidden');
+        Leaderboard.render('winScoresList');
+    };
+
+    function updateUI() {
+        movesEl.innerText = state.moves;
+    }
+
+    Leaderboard.render('startScoresList');
+    document.getElementById('initBtn').onclick = initAndStart;
+    document.getElementById('newGameBtn').onclick = startGame;
+</script>
+</body>
+</html>
